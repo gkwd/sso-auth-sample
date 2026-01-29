@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2020", // Современный JS, поддерживает async/await, optional chaining и др.
+    "module": "ESNext", // Используем ES модули (import/export)
+    "moduleResolution": "node", // Разрешение модулей как в Node.js (можно не указывать расширения .ts)
+    "outDir": "./dist", // Куда компилировать JS файлы
+    "rootDir": "./src", // Корневая папка с TS кодом
+    "strict": true, // Включает строгую проверку типов (лучше для надежного кода)
+    "esModuleInterop": true, // Позволяет импортировать CommonJS модули через import
+    "forceConsistentCasingInFileNames": true, // Защита от проблем с разными регистрами файлов
+    "skipLibCheck": true, // Пропускаем проверку типов в node_modules (ускоряет сборку)
+    "resolveJsonModule": true, // Позволяет импортировать JSON через import
+    "types": ["node"], // Типы для Node.js
+    "allowSyntheticDefaultImports": true, // Для удобного импорта CommonJS модулей
+    "baseUrl": "./src",
+    "paths": {
+      "@modules/*": ["modules/*"],
+      "@modules/auth/*": ["modules/auth/*"],
+      "@modules/users/*": ["modules/users/*"],
+      "@modules/roles/*": ["modules/roles/*"],
+      "@middleware/*": ["middleware/*"],
+      "@errors/*": ["shared/errors/*"],
+      "@utils/*": ["utils/*"],
+      "@database/*": ["database/*"],
+      "@generated/*": ["generated/*"]
+    }
+  },
+  "include": ["src/**/*"], // Все файлы .ts в папке src
+  "exclude": ["node_modules", "dist"] // Не компилируем node_modules и папку с выходными файлами
+}
