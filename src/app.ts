@@ -1,30 +1,21 @@
+import responseWrapper from '@middlewares/response';
 import { router as authRoute } from '@modules/auth/auth.routes';
 import { router as rolesRoute } from '@modules/roles/roles.routes';
 import { router as userRolesRoute } from '@modules/user-roles/user-roles.routes';
 import { router as usersRoute } from '@modules/users/users.routes';
 import express from 'express';
 import { errorHandler, notFoundHandler } from 'shared/errors/error-handlers';
-
-// function printRegisteredRoutes(routerStack, parentPath = '') {
-//   routerStack.forEach((middleware) => {
-//     if (middleware.route) {
-//       console.debug(
-//         middleware.route.stack[0].method.toUpperCase(),
-//         `${parentPath}${middleware.route.path}`,
-//       );
-//     } else if (middleware.name === 'router') {
-//       printRegisteredRoutes(
-//         middleware.handle.stack,
-//         `${parentPath}${middleware.path}`,
-//       );
-//     }
-//   });
-// }
+import swaggerUI from 'swagger-ui-express';
+import swaggerDocument from './swagger.json' assert { type: 'json' };
 
 export function createApp() {
   const app = express();
+
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+  app.use(responseWrapper);
+
+  app.use('/api/docs', swaggerUI.serve, swaggerUI.setup(swaggerDocument));
   app.use('/api/v1', authRoute);
   app.use('/api/v1', rolesRoute);
   app.use('/api/v1', userRolesRoute);

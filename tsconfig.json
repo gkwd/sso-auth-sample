@@ -18,7 +18,7 @@
       "@modules/auth/*": ["modules/auth/*"],
       "@modules/users/*": ["modules/users/*"],
       "@modules/roles/*": ["modules/roles/*"],
-      "@middleware/*": ["middleware/*"],
+      "@middlewares/*": ["middlewares/*"],
       "@errors/*": ["shared/errors/*"],
       "@utils/*": ["utils/*"],
       "@database/*": ["database/*"],

@@ -1,3 +1,4 @@
+import { authenticate, authorize } from '@middlewares/auth';
 import {
     assignRoleToUser,
     deleteAllRoleFromUser,
@@ -9,8 +10,28 @@ import { Router } from 'express';
 
 export const router = Router();
 
-router.post('/user-roles/:userId/roles', assignRoleToUser);
-router.delete('/user-roles/:userId/roles/:roleId', deleteRoleFromUser);
-router.delete('/users/:userId/roles/', deleteAllRoleFromUser);
-router.get('/user-roles/:userId/roles', getAllRolesOfUser);
-router.get('/user-roles/:roleId/users', getAllUsersOfRole);
+router.post(
+  '/user-roles/:userId/roles',
+  authenticate,
+  authorize('admin'),
+  assignRoleToUser,
+);
+router.delete(
+  '/user-roles/:userId/roles/:roleId',
+  authenticate,
+  authorize('admin'),
+  deleteRoleFromUser,
+);
+router.delete(
+  '/users/:userId/roles/',
+  authenticate,
+  authorize('admin'),
+  deleteAllRoleFromUser,
+);
+router.get('/user-roles/:userId/roles', authenticate, getAllRolesOfUser);
+router.get(
+  '/user-roles/:roleId/users',
+  authenticate,
+  authorize('admin'),
+  getAllUsersOfRole,
+);

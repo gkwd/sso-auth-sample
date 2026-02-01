@@ -8,7 +8,7 @@ class AppError extends Error {
     this.statusCode = statusCode;
     this.isOperational = isOperational;
     this.message = message;
-
+    this.name = 'AppError';
     Error.captureStackTrace(this, this.constructor);
   }
 }

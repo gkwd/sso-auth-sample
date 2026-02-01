@@ -1,3 +1,4 @@
+import { authenticate } from '@middlewares/auth';
 import {
   login,
   logout,
@@ -12,7 +13,12 @@ export const router = Router();
 router.post('/auth/register', register);
 router.post('/auth/login', login);
 router.post('/auth/refresh', refresh);
-router.post('/auth/logout', logout);
+router.post('/auth/logout', authenticate, logout);
+
+router.post('/auth/authorize', logout);
+router.post('/auth/authorize/approve', logout);
+router.post('/auth/authorize/exchange-token', logout);
+
 router.post(
   '/auth/forgot-password',
   promisifiedCatcher(() => {}),

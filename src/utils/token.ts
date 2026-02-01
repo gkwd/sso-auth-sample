@@ -3,6 +3,8 @@ import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 
+const ISSUER = 'auth-sso-sample';
+
 export function generateToken(bytes: number = 32): string {
   return crypto.randomBytes(bytes).toString('hex');
 }
@@ -21,39 +23,47 @@ export async function verifyToken(
 const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET!;
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET!;
 
-export function generateRefreshToken(user_id: string, email: string): string {
-  return jwt.sign({ user_id, email, type: 'refresh' }, REFRESH_SECRET, {
-    expiresIn: '1d',
-  });
+export function generateRefreshToken(
+  user_id: string,
+  email: string,
+  roles: string[],
+): string {
+  return jwt.sign(
+    { user_id, email, type: 'refresh', roles, issuer: ISSUER },
+    REFRESH_SECRET,
+    {
+      expiresIn: '1d',
+    },
+  );
 }
 
 export function verifyRefreshToken(token: string) {
-  return jwt.verify(token, REFRESH_SECRET);
-
-  // (err, decoded) => {
-  //   if (err) {
-  //     throw new UnauthorizedError('Invalid or expired token');
-  //   }
-  //   return decoded;
-  // }
+  try {
+    return jwt.verify(token, REFRESH_SECRET);
+  } catch (error) {
+    throw new UnauthorizedError('Invalid or expired token');
+  }
 }
 
-export function generateAccessToken(user_id: string, email: string): string {
-  return jwt.sign({ user_id, email, type: 'access' }, ACCESS_SECRET, {
-    expiresIn: '15m',
-  });
+export function generateAccessToken(
+  user_id: string,
+  email: string,
+  roles: string[],
+): string {
+  return jwt.sign(
+    { user_id, email, type: 'access', roles, issuer: ISSUER },
+    ACCESS_SECRET,
+    {
+      expiresIn: '15m',
+    },
+  );
 }
 
 export function verifyAccessToken(token: string) {
   try {
-    return jwt.verify(token, ACCESS_SECRET, (err, decoded) => {
-      if (err) {
-        throw new UnauthorizedError('Invalid or expired token');
-      }
-      return decoded;
-    });
+    return jwt.verify(token, ACCESS_SECRET);
   } catch (error) {
-    throw new Error('Invalid access token');
+    throw new UnauthorizedError('Invalid or expired token');
   }
 }
 

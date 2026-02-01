@@ -24,6 +24,7 @@ model User {
   refreshTokens           RefreshTokens[]
   emailVerificationTokens EmailVerificationTokens[]
   passwordResetTokens     PasswordResetTokens[]
+  authCodes               AuthCodes[]
 }
 
 model Role {
@@ -82,3 +83,38 @@ model PasswordResetTokens {
 
   @@index([user_id])
 }
+
+model Clients {
+  id           String      @id @unique @default(uuid())
+  name         String
+  redirectUris String[]
+  secret       String      @unique
+  enabled      Boolean     @default(false)
+  created_at   DateTime    @default(now())
+  updated_at   DateTime?   @updatedAt
+  deleted_at   DateTime?
+  authCodes    AuthCodes[]
+}
+
+model AuthCodes {
+  id         String   @id @unique @default(uuid())
+  user_id    String
+  client_id  String
+  code       String   @unique
+  created_at DateTime @default(now())
+  expires_at DateTime
+
+  user   User    @relation(fields: [user_id], references: [id])
+  client Clients @relation(fields: [client_id], references: [id])
+}
+
+// TODO: Add OAuth consents
+/**
+ * {
+ * id: string,
+ * user_id: string,         // FK to users
+ * client_id: string,       // FK to oauth_clients
+ * scope: string,           // разрешенные скоупы
+ * granted_at: Date
+ * }
+ */

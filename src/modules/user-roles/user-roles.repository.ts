@@ -44,6 +44,13 @@ export async function getUserRoles(user_id: string) {
     where: {
       user_id: user_id,
     },
+    // select: {
+    //   role: {
+    //     select: {
+    //       name: true,
+    //     },
+    //   },
+    // },
     include: {
       role: true,
     },

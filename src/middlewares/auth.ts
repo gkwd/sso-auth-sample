@@ -1,35 +1,33 @@
+import { ForbiddenError, UnauthorizedError } from '@errors/error-types';
 import { verifyAccessToken } from '@utils/token';
 import { NextFunction, Request, Response } from 'express';
 
 export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader)
-    return res.status(401).json({ message: 'No token provided' });
+  const token = req.headers.authorization?.split(' ')[1];
 
-  const token = authHeader.split(' ')[1];
-  if (!token) return res.status(401).json({ message: 'Invalid token format' });
-
-  try {
-    const payload = verifyAccessToken(token);
-    next();
-  } catch (err) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
+  if (!token) {
+    throw new UnauthorizedError('No token provided');
   }
+  const payload = verifyAccessToken(token) as {
+    id: string;
+    email: string;
+    roles: string[];
+  };
+  req.user = payload;
+  next();
 }
 
-export async function emailVerifiedMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  if (!req.userId) return res.status(401).json({ message: 'Unauthorized' });
+export function authorize(...allowedRoles: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      throw new UnauthorizedError('Not authenticated');
+    }
 
-  const user = await prisma.user.findUnique({ where: { id: req.userId } });
-  if (!user) return res.status(404).json({ message: 'User not found' });
+    const hasRole = req.user.roles.some((role) => allowedRoles.includes(role));
+    if (!hasRole) {
+      throw new ForbiddenError('Access denied');
+    }
 
-  if (!user.email_verified) {
-    return res.status(403).json({ message: 'Email not verified' });
-  }
-
-  next();
+    next();
+  };
 }
