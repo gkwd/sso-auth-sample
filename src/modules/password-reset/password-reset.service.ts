@@ -22,12 +22,12 @@ export async function request(email: string) {
 export async function reset(token: string, newPassword: string) {
   const record = await repo.findByToken(token);
 
-  if (!record || record.used_at || record.expires_at < new Date()) {
+  if (!record || record.usedAt || record.expiresAt < new Date()) {
     throw new ForbiddenError('Invalid or expired token');
   }
 
   const hash = await hashPassword(newPassword);
 
-  await userService.updatePassword(record.user_id, hash);
+  await userService.updatePassword(record.userId, hash);
   await repo.markUsed(record.id);
 }

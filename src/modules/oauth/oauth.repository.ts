@@ -6,25 +6,25 @@ export async function createAuthCode(
   clientId: string,
   expiresAt: Date,
 ) {
-  return await prisma.authCodes.create({
+  return await prisma.authCode.create({
     data: {
       code,
-      user_id: userId,
-      client_id: clientId,
-      expires_at: expiresAt,
-      redirectUris: '',
+      userId: userId,
+      clientId: clientId,
+      expiresAt: expiresAt,
+      redirectUri: '',
     },
   });
 }
 
 export async function findByCode(code: string) {
-  return await prisma.authCodes.findFirstOrThrow({
+  return await prisma.authCode.findFirstOrThrow({
     where: { code },
   });
 }
 
 export async function deleteByCode(code: string) {
-  return await prisma.authCodes.delete({
+  return await prisma.authCode.delete({
     where: { code },
   });
 }

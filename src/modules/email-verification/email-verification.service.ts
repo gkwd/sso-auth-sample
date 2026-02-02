@@ -17,10 +17,10 @@ export async function create(userId: string) {
 export async function verify(token: string) {
   const record = await repo.findByToken(token);
 
-  if (!record || record.used_at || record.expires_at < new Date()) {
+  if (!record || record.usedAt || record.expiresAt < new Date()) {
     throw new ForbiddenError('Invalid or expired token');
   }
 
   await repo.markUsed(record.id);
-  await userRepo.markEmailVerified(record.user_id);
+  await userRepo.markEmailVerified(record.userId);
 }

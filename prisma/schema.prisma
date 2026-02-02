@@ -105,7 +105,6 @@ model Client {
   secret       String    @unique
   enabled      Boolean   @default(false)
   createdAt    DateTime  @default(now()) @map("created_at")
-  expiresAt    DateTime  @map("expires_at")
   deletedAt    DateTime? @map("deleted_at")
   // authCode    AuthCodes[]
 

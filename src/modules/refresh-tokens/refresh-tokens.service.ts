@@ -21,16 +21,16 @@ export async function generate(userId: string, email: string) {
 export async function refresh(token: string) {
   const record = await refreshRepo.findrefreshTokens(token);
 
-  if (!record || record.revoked_at || record.expires_at < new Date()) {
+  if (!record || record.revokedAt || record.expiresAt < new Date()) {
     throw new ConflictError('Invalid or expired refresh token');
   }
-  const user = await getUserById(record.user_id);
+  const user = await getUserById(record.userId);
   const userRoles = await getRolesOfUser(user.id);
 
   await refreshRepo.revoke(token);
-  const newToken = await generate(record.user_id, user.email);
+  const newToken = await generate(record.userId, user.email);
   const accessToken = generateAccessToken(
-    record.user_id,
+    record.userId,
     user.email,
     userRoles.map((role) => role.role.name),
   );

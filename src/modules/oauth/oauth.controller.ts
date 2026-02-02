@@ -123,12 +123,12 @@ export async function token(
   const access_token = generateAccessToken(
     user.id,
     user.email,
-    user.userRoles.map((ur) => ur.role.name),
+    user.userRole.map((ur) => ur.role.name),
   );
   const refresh_token = generateRefreshToken(
     user.id,
     user.email,
-    user.userRoles.map((ur) => ur.role.name),
+    user.userRole.map((ur) => ur.role.name),
   );
 
   res.success({

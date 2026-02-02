@@ -1,5 +1,5 @@
 import { prisma } from '@database/prisma';
-import { ClientsUpdateInputObjectSchema } from '@generated/validator/schemas';
+import { ClientUpdateInputObjectSchema } from '@generated/validator/schemas';
 import z from 'zod';
 
 export async function create(
@@ -7,7 +7,7 @@ export async function create(
   name: string,
   redirectUris: string[],
 ) {
-  return prisma.clients.create({
+  return prisma.client.create({
     data: {
       name,
       redirectUris,
@@ -16,30 +16,30 @@ export async function create(
   });
 }
 
-type ClientUpdateType = z.infer<typeof ClientsUpdateInputObjectSchema>;
+type ClientUpdateType = z.infer<typeof ClientUpdateInputObjectSchema>;
 
 export async function update(id: string, data: ClientUpdateType) {
-  return prisma.clients.update({
+  return prisma.client.update({
     where: { id },
     data: data,
   });
 }
 
 export async function deleteClient(id: string) {
-  return prisma.clients.update({
+  return prisma.client.update({
     where: { id },
-    data: { deleted_at: new Date(Date.now()) },
+    data: { deletedAt: new Date(Date.now()) },
   });
 }
 
 export async function findById(id: string) {
-  return await prisma.clients.findUnique({
+  return await prisma.client.findUnique({
     where: { id },
   });
 }
 
 export async function findByCode(code: string) {
-  return await prisma.clients.findUnique({
+  return await prisma.client.findUnique({
     where: { secret: code },
   });
 }

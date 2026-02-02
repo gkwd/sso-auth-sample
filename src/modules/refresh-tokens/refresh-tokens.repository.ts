@@ -5,31 +5,31 @@ export async function createrefreshTokens(
   tokenHash: string,
   expiresAt: Date,
 ) {
-  return await prisma.refreshTokens.create({
+  return await prisma.refreshToken.create({
     data: {
-      user_id: userId,
+      userId,
       token: tokenHash,
-      expires_at: expiresAt,
+      expiresAt,
     },
   });
 }
 
 export async function revoke(token: string) {
-  return prisma.refreshTokens.update({
+  return prisma.refreshToken.update({
     where: { token },
-    data: { revoked_at: new Date() },
+    data: { revokedAt: new Date() },
   });
 }
 
 export async function revokeAllForUser(userId: string) {
-  return prisma.refreshTokens.updateMany({
-    where: { user_id: userId, revoked_at: null },
-    data: { revoked_at: new Date() },
+  return prisma.refreshToken.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: new Date() },
   });
 }
 
 export async function findrefreshTokens(tokenHash: string) {
-  return await prisma.refreshTokens.findUnique({
+  return await prisma.refreshToken.findUnique({
     where: {
       token: tokenHash,
     },
@@ -37,11 +37,11 @@ export async function findrefreshTokens(tokenHash: string) {
 }
 
 export async function findActualRefreshTokens(tokenHash: string) {
-  return await prisma.refreshTokens.findUnique({
+  return await prisma.refreshToken.findUnique({
     where: {
       token: tokenHash,
-      revoked_at: null,
-      expires_at: {
+      revokedAt: null,
+      expiresAt: {
         gt: new Date(Date.now()),
       },
     },
@@ -49,7 +49,7 @@ export async function findActualRefreshTokens(tokenHash: string) {
 }
 
 export async function deleterefreshTokens(tokenHash: string) {
-  return await prisma.refreshTokens.delete({
+  return await prisma.refreshToken.delete({
     where: {
       token: tokenHash,
     },
@@ -57,17 +57,17 @@ export async function deleterefreshTokens(tokenHash: string) {
 }
 
 export async function deleteAllUserrefreshTokenss(userId: string) {
-  return await prisma.refreshTokens.deleteMany({
+  return await prisma.refreshToken.deleteMany({
     where: {
-      user_id: userId,
+      userId,
     },
   });
 }
 
 export async function deleteExpiredTokens() {
-  return await prisma.refreshTokens.deleteMany({
+  return await prisma.refreshToken.deleteMany({
     where: {
-      expires_at: {
+      expiresAt: {
         lt: new Date(Date.now()),
       },
     },

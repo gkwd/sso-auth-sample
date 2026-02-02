@@ -24,10 +24,10 @@ export async function validateAuthCode(
   if (!authCode) throw new NotFoundError('Auth code not defined');
 
   if (authCode.used) throw new ForbiddenError('Code already used');
-  if (authCode.client_id !== clientId)
+  if (authCode.clientId !== clientId)
     throw new ForbiddenError('Different Client ID');
   // if (authCode.redirectUri !== redirectUri) return null;
-  if (authCode.expires_at < new Date())
+  if (authCode.expiresAt < new Date())
     throw new ForbiddenError('Code already expired');
 
   await authCodeRepo.updateUsedAuthCode(code);
@@ -38,14 +38,14 @@ export async function validateAuthCode(
 export async function generateAuthCode(
   userId: string,
   clientId: string,
-  redirect_uri: string,
+  redirectUri: string,
 ) {
   const code = generateToken();
   const codeRecord = await authCodeRepo.createAuthCode(
     code,
     userId,
     clientId,
-    redirect_uri,
+    redirectUri,
   );
 
   return codeRecord;
@@ -60,23 +60,23 @@ export async function exchangeAuthCode(
   if (!authCode) {
     throw new ConflictError('Invalid or expired authorization code');
   }
-  if (authCode.client_id !== clientId) {
+  if (authCode.clientId !== clientId) {
     throw new ConflictError('Client mismatch');
   }
 
-  const userRoles = authCode.user.userRoles.map((role) => role.role.name);
+  const userRoles = authCode.user.userRole.map((role) => role.role.name);
 
   await validateClient(clientId, clientSecret);
 
   await authCodeRepo.removeAuthCode(code);
 
   const refreshToken = generateRefreshToken(
-    authCode.user_id,
+    authCode.userId,
     authCode.user.email,
     userRoles,
   );
   const accessToken = generateAccessToken(
-    authCode.user_id,
+    authCode.userId,
     authCode.user.email,
     userRoles,
   );
@@ -110,11 +110,11 @@ export async function authorizeRequest(queryParams: {
 export async function approveAuthorization(
   userId: string,
   clientId: string,
-  redirect_uri: string,
+  redirectUri: string,
   state?: any,
 ) {
-  const code = await generateAuthCode(userId, clientId);
-  const url = new URL(redirect_uri);
+  const code = await generateAuthCode(userId, clientId, redirectUri);
+  const url = new URL(redirectUri);
   url.searchParams.set('code', code.code);
 
   if (state) url.searchParams.set('state', state);

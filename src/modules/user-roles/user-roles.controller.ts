@@ -1,4 +1,4 @@
-import { UserRolesInputSchema } from '@generated/validator/schemas';
+import { UserRoleInputSchema } from '@generated/validator/schemas';
 import * as userRoleService from '@modules/user-roles/user-roles.service';
 import { promisifiedCatcher } from '@utils/catcher';
 import { NextFunction, Request, Response } from 'express';
@@ -9,7 +9,7 @@ const assignRoleToUser = promisifiedCatcher(
     res: Response,
     next: NextFunction,
   ) => {
-    const parsed = UserRolesInputSchema.safeParse(req.body);
+    const parsed = UserRoleInputSchema.safeParse(req.body);
     console.log(parsed);
 
     const assigned = await userRoleService.assignRoleToUser(
