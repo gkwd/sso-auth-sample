@@ -1,5 +1,6 @@
 import { Prisma } from '@generated/prisma/client';
 import type { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 import AppError from './app-error';
 
 export function errorHandler(
@@ -8,19 +9,14 @@ export function errorHandler(
   res: Response,
   next: NextFunction,
 ) {
-  // AppError — наша кастомная ошибка
   if (err instanceof AppError) {
     return res.error(
       {
         message: err.message,
         name: err.name,
       },
-      err.statusCode || 500,
+      err.statusCode,
     );
-    // .status(err.statusCode).json({
-    //   status: 'error',
-    //   message: err.message,
-    // });
   }
 
   // Prisma ошибки
@@ -36,11 +32,8 @@ export function errorHandler(
       },
       400,
     );
-    // return res.status(400).json({
-    //   status: 'error',
-    //   message: 'Invalid data provided',
-    // });
   }
+  if (err instanceof ZodError) return handleZodError(err, res);
 
   // Неизвестная ошибка
   console.error('Unexpected error:', err);
@@ -52,13 +45,18 @@ export function errorHandler(
     },
     500,
   );
-  // .status(500).json({
-  //   status: 'error',
-  //   message:
-  //     process.env.NODE_ENV === 'production'
-  //       ? 'Internal server error'
-  //       : err.message,
-  // });
+}
+
+function handleZodError(err: ZodError, res: Response) {
+  return res.error(
+    {
+      name: 'Runtime Validation',
+      message: 'Runtime Validation failed',
+      fields: err.issues,
+    },
+    400,
+    { plugin: 'zod' },
+  );
 }
 
 function handlePrismaError(
@@ -76,11 +74,6 @@ function handlePrismaError(
         { plugin: 'Prisma' },
       );
 
-    // .status(409).json({
-    //   status: 'error',
-    //   message: 'Resource already exists',
-    // });
-
     case 'P2025':
       return res.error(
         {
@@ -90,10 +83,6 @@ function handlePrismaError(
         404,
         { plugin: 'Prisma' },
       );
-    // return res.status(404).json({
-    //   status: 'error',
-    //   message: 'Resource not found',
-    // });
 
     case 'P2003':
       return res.error(
@@ -104,10 +93,6 @@ function handlePrismaError(
         400,
         { plugin: 'Prisma' },
       );
-    // return res.status(400).json({
-    //   status: 'error',
-    //   message: 'Invalid reference',
-    // });
 
     default:
       return res.error(
@@ -118,21 +103,15 @@ function handlePrismaError(
         409,
         { plugin: 'Prisma' },
       );
-    // return res.status(400).json({
-    //   status: 'error',
-    //   message: 'Database operation failed',
-    // });
   }
 }
 
-// 404 для несуществующих роутов
 export function notFoundHandler(req: Request, res: Response) {
   res.error(
-    { message: `Resource ${req.originalUrl} not found`, name: 'NotFoundError' },
+    {
+      message: `Resource ${req.originalUrl} not found`,
+      name: 'NotFoundError handler',
+    },
     404,
   );
-  // res.status(404).json({
-  //   status: 'error',
-  //   message: `Route ${req.originalUrl} not found`,
-  // });
 }

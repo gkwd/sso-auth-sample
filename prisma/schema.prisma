@@ -3,6 +3,14 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+generator prismaJsonSchemaGenerator {
+  provider = "prisma-json-schema-generator"
+  output   = "../src/generated/json-schema"
+  keepRelationFields = false
+  keepRelationScalarFields = true
+  includeRequiredFields = true
+}
+
 generator zod {
   provider = "prisma-zod-generator"
   output   = "../src/generated/validator"
@@ -13,9 +21,12 @@ datasource db {
 }
 
 model User {
+  /// @zod.uuid()
   id         String   @id @default(uuid())
+  /// @zod.email().max(255),
   email      String   @unique
   password   String
+  /// @zod.min(1).max(100)
   name       String?
   isVerified Boolean  @default(false)
   createdAt  DateTime @default(now()) @map("created_at")
@@ -101,6 +112,7 @@ model PasswordResetToken {
 model Client {
   id           String    @id @unique @default(uuid())
   name         String
+  /// @zod.array(z.httpUrl()).min(1).max(10)
   redirectUris String[]  @map("redirect_uris")
   secret       String    @unique
   enabled      Boolean   @default(false)
@@ -115,6 +127,7 @@ model AuthCode {
   id          String   @id @unique @default(uuid())
   userId      String   @map("user_id")
   clientId    String   @map("client_id")
+  /// @zod.url()
   redirectUri String   @map("redirect_uri")
   used        Boolean  @default(false)
   code        String   @unique
