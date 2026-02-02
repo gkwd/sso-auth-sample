@@ -15,9 +15,9 @@ router.post('/auth/login', login);
 router.post('/auth/refresh', refresh);
 router.post('/auth/logout', authenticate, logout);
 
-router.post('/auth/authorize', logout);
-router.post('/auth/authorize/approve', logout);
-router.post('/auth/authorize/exchange-token', logout);
+// router.post('/auth/authorize', logout);
+// router.post('/auth/authorize/approve', logout);
+// router.post('/auth/authorize/exchange-token', logout);
 
 router.post(
   '/auth/forgot-password',

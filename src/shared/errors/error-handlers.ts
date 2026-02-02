@@ -1,5 +1,5 @@
 import { Prisma } from '@generated/prisma/client';
-import { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import AppError from './app-error';
 
 export function errorHandler(
@@ -15,7 +15,7 @@ export function errorHandler(
         message: err.message,
         name: err.name,
       },
-      err.statusCode,
+      err.statusCode || 500,
     );
     // .status(err.statusCode).json({
     //   status: 'error',

@@ -1,18 +1,52 @@
-import { ConflictError, UnauthorizedError } from '@errors/error-types';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+} from '@errors/error-types';
 import * as authCodeRepo from '@modules/auth-codes/auth-codes.repository';
 import {
-    getClientById,
-    validateClient,
+  getClientById,
+  validateClient,
 } from '@modules/clients/clients.service';
 import {
-    generateAccessToken,
-    generateRefreshToken,
-    generateToken,
+  generateAccessToken,
+  generateRefreshToken,
+  generateToken,
 } from '@utils/token';
 
-export async function generateAuthCode(userId: string, clientId: string) {
+export async function validateAuthCode(
+  code: string,
+  clientId: string,
+  redirectUri: string,
+) {
+  const authCode = await authCodeRepo.getAuthCodeByCode(code);
+  if (!authCode) throw new NotFoundError('Auth code not defined');
+
+  if (authCode.used) throw new ForbiddenError('Code already used');
+  if (authCode.client_id !== clientId)
+    throw new ForbiddenError('Different Client ID');
+  // if (authCode.redirectUri !== redirectUri) return null;
+  if (authCode.expires_at < new Date())
+    throw new ForbiddenError('Code already expired');
+
+  await authCodeRepo.updateUsedAuthCode(code);
+
+  return authCode.user;
+}
+
+export async function generateAuthCode(
+  userId: string,
+  clientId: string,
+  redirect_uri: string,
+) {
   const code = generateToken();
-  const codeRecord = await authCodeRepo.createAuthCode(code, userId, clientId);
+  const codeRecord = await authCodeRepo.createAuthCode(
+    code,
+    userId,
+    clientId,
+    redirect_uri,
+  );
 
   return codeRecord;
 }

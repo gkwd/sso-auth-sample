@@ -65,9 +65,10 @@ export const login = promisifiedCatcher(
     );
     const refreshToken = await refreshService.generate(user.id, email);
 
-    return res
-      .status(201)
-      .json({ user, refresh_token: refreshToken, access_token: accessToken });
+    return res.success(
+      { user, refresh_token: refreshToken, access_token: accessToken },
+      201,
+    );
   },
 );
 

@@ -1,5 +1,6 @@
 import responseWrapper from '@middlewares/response';
 import { router as authRoute } from '@modules/auth/auth.routes';
+import oauthRoutes from '@modules/oauth/oauth.routes';
 import { router as rolesRoute } from '@modules/roles/roles.routes';
 import { router as userRolesRoute } from '@modules/user-roles/user-roles.routes';
 import { router as usersRoute } from '@modules/users/users.routes';
@@ -20,6 +21,7 @@ export function createApp() {
   app.use('/api/v1', rolesRoute);
   app.use('/api/v1', userRolesRoute);
   app.use('/api/v1', usersRoute);
+  app.use(oauthRoutes);
 
   // if (app.stack || (app._router && app._router.stack)) {
   //   console.log('asdasda');

@@ -8,8 +8,7 @@ export async function verifyPassword(
   password: string,
   passwordHash: string,
 ): Promise<boolean> {
-  return verify(passwordHash, password);
+  return await verify(passwordHash, password);
 }
 
-
-export function validatePasswordStrength(){}
+export function validatePasswordStrength() {}

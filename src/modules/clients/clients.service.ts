@@ -69,7 +69,7 @@ export async function validateUri(clientId: string, redirectUri: string) {
     throw new NotFoundError('Client not found');
   }
   if (!client.redirectUris.includes(redirectUri)) {
-    throw new ConflictError('Invalid URI');
+    throw new ConflictError('Redirect URI not allowed');
   }
 
   return client;

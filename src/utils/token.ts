@@ -1,9 +1,18 @@
 import { UnauthorizedError } from '@errors/error-types';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
+import type { JwtPayload } from 'jsonwebtoken';
 import jwt from 'jsonwebtoken';
 
 const ISSUER = 'auth-sso-sample';
+
+export interface TokenPayload extends JwtPayload {
+  user_id: string;
+  email: string;
+  type: 'access' | 'refresh';
+  roles: string[];
+  issuer: 'auth-sso-sample';
+}
 
 export function generateToken(bytes: number = 32): string {
   return crypto.randomBytes(bytes).toString('hex');
@@ -37,9 +46,9 @@ export function generateRefreshToken(
   );
 }
 
-export function verifyRefreshToken(token: string) {
+export function verifyRefreshToken(token: string): TokenPayload {
   try {
-    return jwt.verify(token, REFRESH_SECRET);
+    return jwt.verify(token, REFRESH_SECRET) as TokenPayload;
   } catch (error) {
     throw new UnauthorizedError('Invalid or expired token');
   }
@@ -59,14 +68,14 @@ export function generateAccessToken(
   );
 }
 
-export function verifyAccessToken(token: string) {
+export function verifyAccessToken(token: string): TokenPayload {
   try {
-    return jwt.verify(token, ACCESS_SECRET);
+    return jwt.verify(token, ACCESS_SECRET) as TokenPayload;
   } catch (error) {
     throw new UnauthorizedError('Invalid or expired token');
   }
 }
 
 export function decodeToken(token: string) {
-  return jwt.decode(token);
+  return jwt.decode(token) as TokenPayload;
 }

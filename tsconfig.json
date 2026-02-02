@@ -22,7 +22,8 @@
       "@errors/*": ["shared/errors/*"],
       "@utils/*": ["utils/*"],
       "@database/*": ["database/*"],
-      "@generated/*": ["generated/*"]
+      "@generated/*": ["generated/*"],
+      "@config/*": ["config/*"]
     }
   },
   "include": ["src/**/*"], // Все файлы .ts в папке src

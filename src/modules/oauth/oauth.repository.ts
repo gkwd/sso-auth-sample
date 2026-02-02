@@ -12,6 +12,7 @@ export async function createAuthCode(
       user_id: userId,
       client_id: clientId,
       expires_at: expiresAt,
+      redirectUris: '',
     },
   });
 }
