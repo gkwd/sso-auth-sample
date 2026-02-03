@@ -8,11 +8,13 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   if (!token) {
     throw new UnauthorizedError('No token provided');
   }
-  const payload = verifyAccessToken(token) as {
-    id: string;
-    email: string;
-    roles: string[];
-  };
+  const payload = verifyAccessToken(token);
+  // as
+  // {
+  //   id: string;
+  //   email: string;
+  //   roles: string[];
+  // };
   req.user = payload;
   next();
 }

@@ -54,7 +54,24 @@ const swaggerSpec = swaggerJSDoc({
           scheme: 'bearer',
         },
       },
-      parameters: {},
+      parameters: {
+        'path-id-number': {
+          name: 'path-id-number',
+          in: 'path',
+          required: true,
+          schema: {
+            type: 'number',
+          },
+        },
+        'path-id-string': {
+          name: 'path-id-string',
+          in: 'path',
+          required: true,
+          schema: {
+            type: 'string',
+          },
+        },
+      },
     },
     servers: [
       {

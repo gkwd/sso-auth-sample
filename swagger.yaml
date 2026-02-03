@@ -1,0 +1,1098 @@
+openapi: 3.0.0
+host: http://localhost:3000/
+basePath: /api/v1
+info:
+  title: Localhost Auth
+  description: "
+
+    \          Сервис авторизации и аутентификации с SSO сервисом.
+
+    \       \ 
+
+    \          ## Функциональность
+
+    \          - CRUD операции с пользователями
+
+    \          - Валидация email уникальности
+
+    \          - Управление верификацией email
+
+    \          - Каскадное удаление связанных данных
+
+    \          - Ролевая система доступа
+
+    \         \ 
+
+    \          ## Архитектура
+
+    \          - Controller → Service → Repository паттерн
+
+    \          - JWT аутентификация
+
+    \          - Prisma ORM
+
+    \          - PostgreSQL база данных
+
+    \          "
+  version: 0.1.0
+  contact:
+    name: Ulugbek Ibragimov
+    email: iulugbek21@gmail.com
+security:
+  BearerAuthHeader: []
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "@zod.uuid()"
+        email:
+          type: string
+          description: "@zod.email().max(255),"
+        password:
+          type: string
+        name:
+          type:
+            - string
+            - "null"
+          description: "@zod.min(1).max(100)"
+        isVerified:
+          type: boolean
+          default: false
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - email
+        - password
+        - updatedAt
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - name
+        - updatedAt
+    UserRole:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        roleId:
+          type: integer
+        assignedAt:
+          type: string
+          format: date-time
+      required:
+        - userId
+        - roleId
+    RefreshToken:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        token:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - userId
+        - token
+        - updatedAt
+        - expiresAt
+    EmailVerificationToken:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        token:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        usedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - userId
+        - token
+        - expiresAt
+    PasswordResetToken:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        token:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        usedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - userId
+        - token
+        - expiresAt
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+          description: "@zod.array(z.httpUrl()).min(1).max(10)"
+        secret:
+          type: string
+        enabled:
+          type: boolean
+          default: false
+        createdAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - name
+        - redirectUris
+        - secret
+    AuthCode:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        clientId:
+          type: string
+        redirectUri:
+          type: string
+          description: "@zod.url()"
+        used:
+          type: boolean
+          default: false
+        code:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - userId
+        - clientId
+        - redirectUri
+        - code
+        - expiresAt
+    SuccessResponse:
+      type: object
+      description: Стандартный формат ответа при успехе
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          description: Успешность операции
+          example: true
+        data:
+          type: object
+          description: Данные ответа
+        meta:
+          type: object
+          description: Метаданные (пагинация и т.д.)
+    ErrorResponse:
+      type: object
+      description: Стандартный формат ответа при ошибке
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required:
+            - statusCode
+            - message
+            - name
+          properties:
+            statusCode:
+              type: integer
+              description: HTTP статус код
+              example: 500
+            message:
+              type: string
+              description: Описание ошибки
+              example: Internal server error
+            name:
+              type: string
+              description: Тип ошибки
+              example: InternalServerError
+        meta:
+          type: object
+          description: Дополнительные метаданные (опционально)
+          nullable: true
+  securitySchemes:
+    BearerAuthHeader:
+      in: header
+      type: http
+      name: Authorization
+      example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      bearerFormat: JWT
+      description: "Аутентификация через JWT Bearer токен. Заголовок: Authorization:
+        Bearer <access_token>"
+      scheme: bearer
+  parameters:
+    path-id-number:
+      name: path-id-number
+      in: path
+      required: true
+      schema:
+        type: number
+    path-id-string:
+      name: path-id-string
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    InternalServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 500
+                  message:
+                    type: string
+                    default: Internal server error
+                  name:
+                    type: string
+                    enum:
+                      - InternalServerError
+              meta:
+                type: object
+                nullable: true
+          examples:
+            default:
+              value:
+                success: false
+                error:
+                  statusCode: 500
+                  message: Internal server error
+                  name: InternalServerError
+            withMeta:
+              value:
+                success: false
+                error:
+                  statusCode: 500
+                  message: Database connection failed
+                  name: InternalServerError
+                meta:
+                  retryAfter: 5000
+    NotImplementedError:
+      description: null
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 501
+                  message:
+                    type: string
+                    default: Not Implemented Error
+                  name:
+                    type: string
+                    enum:
+                      - NotImplementedError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 501
+              message: Not Implemented Error
+              name: NotImplementedError
+    BadGatewayError:
+      description: Ошибка шлюза
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 502
+                  message:
+                    type: string
+                    default: Bad gateway
+                  name:
+                    type: string
+                    enum:
+                      - BadGatewayError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 502
+              message: Bad gateway
+              name: BadGatewayError
+    ServiceUnavailableError:
+      description: Сервис недоступен
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 503
+                  message:
+                    type: string
+                    default: Service unavailable
+                  name:
+                    type: string
+                    enum:
+                      - ServiceUnavailableError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 503
+              message: Service unavailable
+              name: ServiceUnavailableError
+    GatewayTimeoutError:
+      description: Таймаут шлюза
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 504
+                  message:
+                    type: string
+                    default: Gateway timeout
+                  name:
+                    type: string
+                    enum:
+                      - GatewayTimeoutError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 504
+              message: Gateway timeout
+              name: GatewayTimeoutError
+    NotFoundError:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 404
+                  message:
+                    type: string
+                    default: Resource not found
+                  name:
+                    type: string
+                    enum:
+                      - NotFoundError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 404
+              message: Resource not found
+              name: NotFoundError
+    ValidationError:
+      description: Ошибка валидации данных
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 400
+                  message:
+                    type: string
+                    default: Validation failed
+                  name:
+                    type: string
+                    enum:
+                      - ValidationError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 400
+              message: Validation failed
+              name: ValidationError
+    UnauthorizedError:
+      description: Требуется аутентификация
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 401
+                  message:
+                    type: string
+                    default: Unauthorized
+                  name:
+                    type: string
+                    enum:
+                      - UnauthorizedError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 401
+              message: Unauthorized
+              name: UnauthorizedError
+    PaymentRequiredError:
+      description: Требуется оплата
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 402
+                  message:
+                    type: string
+                    default: Payment required
+                  name:
+                    type: string
+                    enum:
+                      - PaymentRequiredError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 402
+              message: Payment required
+              name: PaymentRequiredError
+    ForbiddenError:
+      description: Доступ запрещен
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 403
+                  message:
+                    type: string
+                    default: Forbidden
+                  name:
+                    type: string
+                    enum:
+                      - ForbiddenError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 403
+              message: Forbidden
+              name: ForbiddenError
+    ConflictError:
+      description: Конфликт данных
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 409
+                  message:
+                    type: string
+                    default: Conflict
+                  name:
+                    type: string
+                    enum:
+                      - ConflictError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 409
+              message: Conflict
+              name: ConflictError
+    TooManyRequestsError:
+      description: Превышен лимит запросов
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - success
+              - error
+            properties:
+              success:
+                type: boolean
+                enum:
+                  - false
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    enum:
+                      - 429
+                  message:
+                    type: string
+                    default: Too many requests
+                  name:
+                    type: string
+                    enum:
+                      - TooManyRequestsError
+              meta:
+                type: object
+                nullable: true
+          example:
+            success: false
+            error:
+              statusCode: 429
+              message: Too many requests
+              name: TooManyRequestsError
+servers:
+  - url: http://localhost:3000/api/v1/
+paths:
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Получить всех пользователей
+      description: |
+        Возвращает полный список всех пользователей в системе.
+        Требуется авторизация с ролью 'admin'.
+
+        **Важно:** Эндпоинт возвращает всех пользователей без пагинации.
+        Используйте осторожно при большом количестве пользователей.
+
+        **Права доступа:** Только администраторы
+
+        **Использование:**
+        - Административная панель
+        - Экспорт данных пользователей
+        - Статистика
+      responses:
+        "200":
+          description: Список пользователей успешно получен
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/User"
+                        description: Массив пользователей
+              example:
+                success: true
+                data:
+                  - id: 550e8400-e29b-41d4-a716-446655440001
+                    email: admin@example.com
+                    name: Admin User
+                    isVerified: true
+                    createdAt: 2024-01-15T10:30:00.000Z
+                    updatedAt: 2024-01-15T10:30:00.000Z
+                  - id: 550e8400-e29b-41d4-a716-446655440002
+                    email: user@example.com
+                    name: Regular User
+                    isVerified: false
+                    createdAt: 2024-01-16T14:20:00.000Z
+                    updatedAt: 2024-01-16T14:20:00.000Z
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                error:
+                  code: INTERNAL_SERVER_ERROR
+                  message: Internal server error
+  "/users/{path-id-string}":
+    get:
+      tags:
+        - Users
+      summary: Получить пользователя по ID
+      description: >
+        Возвращает полную информацию о пользователе по его уникальному
+        идентификатору.
+
+
+        **Правила доступа:**
+
+        - Требуется действительный JWT токен
+
+        - Любой авторизованный пользователь может просматривать данные других пользователей
+
+
+        **Поля ответа:**
+
+        - `id`: UUID пользователя
+
+        - `email`: Email адрес
+
+        - `name`: Имя (может быть null)
+
+        - `isVerified`: Статус верификации email
+
+        - `createdAt`: Дата регистрации
+
+        - `updatedAt`: Дата последнего обновления
+
+
+        **Примечание:** Пароль пользователя никогда не включается в ответ
+      parameters:
+        - $ref: "#/components/parameters/path-id-string"
+      responses:
+        "200":
+          description: Информация о пользователе успешно получена
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+              example:
+                success: true
+                data:
+                  id: 550e8400-e29b-41d4-a716-446655440002
+                  email: user@example.com
+                  name: John Doe
+                  isVerified: true
+                  createdAt: 2024-01-15T10:30:00.000Z
+                  updatedAt: 2024-01-15T10:30:00.000Z
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - Users
+      summary: Удалить пользователя
+      description: >
+        Безвозвратно удаляет пользователя из системы вместе со всеми связанными
+        данными:
+
+        - Пользовательские роли
+
+        - Refresh токены
+
+        - Email verification токены
+
+        - Password reset токены
+
+        - OAuth authorization codes
+
+
+        **⚠️ Важное предупреждение:**
+
+        - Операция необратимая
+
+        - Каскадно удаляет все связанные данные
+
+        - Требует роли администратора
+
+
+        **Права доступа:**
+
+        - Только пользователи с ролью 'admin'
+
+
+        **Рекомендации:**
+
+        - Используйте с осторожностью
+
+        - Рассмотрите soft delete для продакшена
+
+        - Добавьте confirmation диалог в UI
+
+
+        **Влияние на данные:**
+
+        - Foreign key constraints сработают автоматически
+
+        - Все связанные записи будут удалены
+      parameters:
+        - $ref: "#/components/parameters/path-id-string"
+      responses:
+        "200":
+          description: Пользователь успешно удален
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                data:
+                  id: 550e8400-e29b-41d4-a716-446655440002
+                  email: deleted@example.com
+                  message: User deleted successfully
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          description: Недостаточно прав для удаления пользователей
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: Admin access required
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - Users
+      summary: Обновить данные пользователя
+      description: >
+        Обновляет информацию о пользователе. Поддерживает частичное обновление
+        (partial update).
+
+
+        **Обновляемые поля:**
+
+        - email: Новый email адрес (проверяется на уникальность)
+
+        - isEmailVerified: Статус верификации email
+
+
+        **Правила валидации:**
+
+        - Email должен быть валидным форматом
+
+        - Новый email не должен совпадать с существующим (кроме текущего)
+
+
+        **Права доступа:**
+
+        - Требуется авторизация
+
+        - Ограничения на уровне бизнес-логики
+
+
+        **Примечания:**
+
+        - Поля являются опциональными, можно обновить только одно из них
+
+        - Обновление email требует дополнительной проверки
+      parameters:
+        - $ref: "#/components/parameters/path-id-string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdateRequest"
+            examples:
+              update_email:
+                summary: Обновление email
+                value:
+                  email: newemail@example.com
+              verify_email:
+                summary: Верификация email
+                value:
+                  isEmailVerified: true
+              update_both:
+                summary: Обновление обоих полей
+                value:
+                  email: verified@example.com
+                  isEmailVerified: true
+      responses:
+        "200":
+          description: Данные пользователя успешно обновлены
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+              example:
+                success: true
+                data:
+                  id: 550e8400-e29b-41d4-a716-446655440002
+                  email: newemail@example.com
+                  name: John Doe
+                  isVerified: true
+                  createdAt: 2024-01-15T10:30:00Z
+                  updatedAt: 2024-01-16T15:45:00Z
+        "400":
+          description: Ошибка валидации данных
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+              examples:
+                invalid_email:
+                  summary: Невалидный email
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid email format
+                email_exists:
+                  summary: Email уже существует
+                  value:
+                    success: false
+                    error:
+                      code: EMAIL_ALREADY_EXISTS
+                      message: Email already in use
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+tags: []
