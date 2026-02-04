@@ -3,10 +3,6 @@ import * as role from '@modules/roles/roles.repository';
 import * as userRoles from '@modules/user-roles/user-roles.repository';
 
 export async function createRole(name: string, description?: string) {
-  if (!name || name.trim().length === 0) {
-    throw new ConflictError('Имя роли не может быть пустым');
-  }
-
   const existing = await role.findByName(name);
   if (existing) {
     throw new ConflictError('Роль с таким именем уже существует');

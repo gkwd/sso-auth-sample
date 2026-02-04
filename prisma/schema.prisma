@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  moduleFormat = "esm"
 }
 
 // generator prismaJsonSchemaGenerator {
@@ -70,6 +71,7 @@ model RefreshToken {
   id        String    @id @default(uuid())
   userId    String    @map("user_id")
   token     String    @unique
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   expiresAt DateTime  @map("expires_at")
@@ -77,7 +79,8 @@ model RefreshToken {
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  @@index([userId])
+  @@index([userId, token])
+  @@index([token])
   @@map("refresh_tokens")
 }
 
@@ -112,7 +115,6 @@ model PasswordResetToken {
 model Client {
   id           String    @id @unique @default(uuid())
   name         String
-  /// @zod.array(z.httpUrl()).min(1).max(10)
   redirectUris String[]  @map("redirect_uris")
   secret       String    @unique
   enabled      Boolean   @default(false)
@@ -127,7 +129,6 @@ model AuthCode {
   id          String   @id @unique @default(uuid())
   userId      String   @map("user_id")
   clientId    String   @map("client_id")
-  /// @zod.url()
   redirectUri String   @map("redirect_uri")
   used        Boolean  @default(false)
   code        String   @unique

@@ -1,34 +1,37 @@
-import { RoleCreateInputObjectZodSchema } from '@generated/validator/schemas';
 import * as roleService from '@modules/roles/roles.service';
+import {
+  CreateRoleInput,
+  RoleIdParam,
+  UpdateRoleInput,
+} from '@modules/roles/roles.types';
 import { promisifiedCatcher } from '@utils/catcher';
-import { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 
 const createRole = promisifiedCatcher(
   async (
-    req: Request<{}, {}, { name: string; description?: string }, {}>,
+    req: Request<unknown, unknown, CreateRoleInput>,
     res: Response,
     next: NextFunction,
   ) => {
-    RoleCreateInputObjectZodSchema.parse(req.body);
     const role = await roleService.createRole(
       req.body.name,
       req.body.description,
     );
-    res.status(201).json(role);
+    res.success(role, 200);
   },
 );
 
 const getAllRoles = promisifiedCatcher(
   async (_: Request, res: Response, next: NextFunction) => {
     const roles = await roleService.getAllRoles();
-    res.status(201).json(roles);
+    res.success(roles);
   },
 );
 
 const getRoleById = promisifiedCatcher(
-  async (req: Request<{ id: number }>, res: Response, next: NextFunction) => {
+  async (req: Request<RoleIdParam>, res: Response, next: NextFunction) => {
     const role = await roleService.getRoleById(req.params.id);
-    res.status(201).json(role);
+    res.success(role);
   },
 );
 
@@ -41,12 +44,7 @@ const getRoleByName = promisifiedCatcher(
 
 const updateRole = promisifiedCatcher(
   async (
-    req: Request<
-      { id: number },
-      {},
-      { name?: string; description?: string },
-      {}
-    >,
+    req: Request<RoleIdParam, unknown, UpdateRoleInput>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -54,14 +52,14 @@ const updateRole = promisifiedCatcher(
       name: req.body.name,
       description: req.body.description,
     });
-    res.status(201).json(role);
+    res.success(role);
   },
 );
 
 const deleteRole = promisifiedCatcher(
-  async (req: Request<{ id: number }>, res: Response, next: NextFunction) => {
+  async (req: Request<RoleIdParam>, res: Response, next: NextFunction) => {
     const role = await roleService.deleteRole(req.params.id);
-    return res.status(204).json(role);
+    return res.success(role);
   },
 );
 

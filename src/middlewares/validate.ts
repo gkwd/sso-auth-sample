@@ -8,7 +8,7 @@ type ValidateSchemas = {
 };
 
 // MyReqParams, MyResBody, MyReqBody, MyReqQuery
-export const validate = (schemas: ValidateSchemas) => {
+export const schemaValidate = (schemas: ValidateSchemas) => {
   return (
     req: Request<
       z.infer<typeof schemas.params>,

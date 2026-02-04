@@ -1,14 +1,14 @@
 import { authenticate, authorize } from '@middlewares/auth';
-import { validate } from '@middlewares/validate';
+import { schemaValidate } from '@middlewares/validate';
 import {
-    deleteUserById,
-    getAllUsers,
-    getUserById,
-    updateUser,
+  deleteUserById,
+  getAllUsers,
+  getUserById,
+  updateUser,
 } from '@modules/users/users.controller';
 import {
-    updateUserSchema,
-    userIdParamSchema,
+  updateUserSchema,
+  userIdParamSchema,
 } from '@modules/users/users.schema';
 import { Router } from 'express';
 
@@ -147,7 +147,7 @@ router.get('/users', authenticate, authorize('admin'), getAllUsers);
  */
 router.get(
   '/users/:id',
-  validate({ params: userIdParamSchema }),
+  schemaValidate({ params: userIdParamSchema }),
   authenticate,
   getUserById,
 );
@@ -227,7 +227,7 @@ router.get(
  */
 router.delete(
   '/users/:id',
-  validate({ params: userIdParamSchema }),
+  schemaValidate({ params: userIdParamSchema }),
   authenticate,
   deleteUserById,
 );
@@ -341,7 +341,7 @@ router.delete(
  */
 router.patch(
   '/users/:id',
-  validate({ params: userIdParamSchema, body: updateUserSchema }),
+  schemaValidate({ params: userIdParamSchema, body: updateUserSchema }),
   authenticate,
   updateUser,
 );
