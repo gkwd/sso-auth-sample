@@ -1,10 +1,15 @@
 import { authenticate, authorize } from '@middlewares/auth';
+import { validate } from '@middlewares/validate';
 import {
     deleteUserById,
     getAllUsers,
     getUserById,
     updateUser,
 } from '@modules/users/users.controller';
+import {
+    updateUserSchema,
+    userIdParamSchema,
+} from '@modules/users/users.schema';
 import { Router } from 'express';
 
 export const router = Router();
@@ -140,7 +145,12 @@ router.get('/users', authenticate, authorize('admin'), getAllUsers);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/users/:id', authenticate, getUserById);
+router.get(
+  '/users/:id',
+  validate({ params: userIdParamSchema }),
+  authenticate,
+  getUserById,
+);
 
 /**
  * Удалить пользователя
@@ -215,7 +225,12 @@ router.get('/users/:id', authenticate, getUserById);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.delete('/users/:id', authenticate, deleteUserById);
+router.delete(
+  '/users/:id',
+  validate({ params: userIdParamSchema }),
+  authenticate,
+  deleteUserById,
+);
 
 /**
  * Обновить данные пользователя
@@ -324,4 +339,9 @@ router.delete('/users/:id', authenticate, deleteUserById);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.patch('/users/:id', authenticate, updateUser);
+router.patch(
+  '/users/:id',
+  validate({ params: userIdParamSchema, body: updateUserSchema }),
+  authenticate,
+  updateUser,
+);

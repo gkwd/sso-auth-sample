@@ -1,6 +1,6 @@
 import { Prisma } from '@generated/prisma/client';
 import type { NextFunction, Request, Response } from 'express';
-import { ZodError } from 'zod';
+import z, { ZodError } from 'zod';
 import AppError from './app-error';
 
 export function errorHandler(
@@ -52,7 +52,7 @@ function handleZodError(err: ZodError, res: Response) {
     {
       name: 'Runtime Validation',
       message: 'Runtime Validation failed',
-      fields: err.issues,
+      fields: z.treeifyError(err),
     },
     400,
     { plugin: 'zod' },

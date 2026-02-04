@@ -1,9 +1,7 @@
 import { prisma } from '@database/prisma';
-import { Prisma } from '@generated/prisma/client';
+import { UpdateUserInput, User } from '@modules/users/users.types';
 
-export async function create(
-  data: Pick<Prisma.UserCreateInput, 'email' | 'password'>,
-) {
+export async function create(data: Pick<User, 'email' | 'password'>) {
   return await prisma.user.create({ data });
 }
 
@@ -23,12 +21,7 @@ export async function getAll() {
   return await prisma.user.findMany();
 }
 
-export async function update(
-  id: string,
-  data: Partial<
-    Pick<Prisma.UserUpdateInput, 'email' | 'isVerified' | 'password'>
-  >,
-) {
+export async function update(id: string, data: UpdateUserInput) {
   return await prisma.user.update({
     where: { id },
     data: data,

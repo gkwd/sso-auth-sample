@@ -1,4 +1,9 @@
+import {
+  updateUserSchema,
+  userIdParamSchema,
+} from '@modules/users/users.schema';
 import * as userService from '@modules/users/users.service';
+import { UpdateUserInput, UserIdParam } from '@modules/users/users.types';
 import { promisifiedCatcher } from '@utils/catcher';
 import { NextFunction, Request, Response } from 'express';
 
@@ -16,27 +21,23 @@ const getUserById = promisifiedCatcher(
   },
 );
 
-const deleteUserById = promisifiedCatcher(
-  async (req: Request<{ id: string }>) => {
-    const user = userService.deleteUserById(req.params.id);
-    return user;
-  },
-);
+const deleteUserById = promisifiedCatcher(async (req: Request<UserIdParam>) => {
+  userIdParamSchema.parse(req.params);
+  const user = userService.deleteUserById(req.params.id);
+  return user;
+});
 
 const updateUser = promisifiedCatcher(
   async (
-    req: Request<
-      { id: string },
-      {},
-      { email?: string; isEmailVerified?: boolean },
-      {}
-    >,
+    req: Request<UserIdParam, unknown, UpdateUserInput>,
     res: Response,
     next: NextFunction,
   ) => {
+    userIdParamSchema.parse(req.params);
+    updateUserSchema.parse(req.body);
     const user = await userService.updateUser(req.params.id, {
       email: req.body.email,
-      isEmailVerified: req.body.isEmailVerified,
+      isVerified: req.body.isVerified,
     });
     res.status(201).json(user);
   },

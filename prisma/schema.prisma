@@ -3,18 +3,18 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-generator prismaJsonSchemaGenerator {
-  provider = "prisma-json-schema-generator"
-  output   = "../src/generated/json-schema"
-  keepRelationFields = false
-  keepRelationScalarFields = true
-  includeRequiredFields = true
-}
+// generator prismaJsonSchemaGenerator {
+//   provider = "prisma-json-schema-generator"
+//   output   = "../src/generated/json-schema"
+//   keepRelationFields = false
+//   keepRelationScalarFields = true
+//   includeRequiredFields = true
+// }
 
-generator zod {
-  provider = "prisma-zod-generator"
-  output   = "../src/generated/validator"
-}
+// generator zod {
+//   provider = "prisma-zod-generator"
+//   output   = "../src/generated/validator"
+// }
 
 datasource db {
   provider = "postgresql"

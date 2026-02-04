@@ -1,3 +1,4 @@
+import { RoleCreateInputObjectZodSchema } from '@generated/validator/schemas';
 import * as roleService from '@modules/roles/roles.service';
 import { promisifiedCatcher } from '@utils/catcher';
 import { NextFunction, Request, Response } from 'express';
@@ -8,6 +9,7 @@ const createRole = promisifiedCatcher(
     res: Response,
     next: NextFunction,
   ) => {
+    RoleCreateInputObjectZodSchema.parse(req.body);
     const role = await roleService.createRole(
       req.body.name,
       req.body.description,
@@ -64,11 +66,11 @@ const deleteRole = promisifiedCatcher(
 );
 
 export {
-    createRole,
-    deleteRole,
-    getAllRoles,
-    getRoleById,
-    getRoleByName,
-    updateRole
+  createRole,
+  deleteRole,
+  getAllRoles,
+  getRoleById,
+  getRoleByName,
+  updateRole
 };
 

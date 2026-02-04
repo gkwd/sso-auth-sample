@@ -39,7 +39,7 @@ export async function getAllUsers() {
 
 export async function updateUser(
   id: string,
-  data: { email?: string; isEmailVerified?: boolean; passwordHash?: string },
+  data: { email?: string; isVerified?: boolean; passwordHash?: string },
 ) {
   const user = await userRepo.findById(id);
 
