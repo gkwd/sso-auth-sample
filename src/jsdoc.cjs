@@ -4,7 +4,7 @@ const swaggerJSDoc = require('swagger-jsdoc');
 const swaggerSpec = swaggerJSDoc({
   swaggerDefinition: {
     openapi: '3.0.0',
-    host: 'http://localhost:3000/', // Host (optional)
+    host: 'http://localhost:3000/',
     basePath: '/api/v1',
     info: {
       title: 'Localhost Auth',

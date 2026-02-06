@@ -45,3 +45,8 @@ export const updateUserSchema = z
 export const userIdParamSchema = z.object({
   id: z.string().uuid(),
 });
+
+export const createUserSchema = z.object({
+  email: z.email().max(255),
+  password: passwordSchema,
+});
