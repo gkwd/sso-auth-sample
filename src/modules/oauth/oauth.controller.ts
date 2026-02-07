@@ -1,19 +1,21 @@
 import { GRANT_TYPE } from '@config/grants';
 import {
-    ConflictError,
-    ForbiddenError,
-    NotFoundError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
 } from '@errors/error-types';
 import { validateAuthCode } from '@modules/auth-codes/auth-codes.service';
 import * as clientsService from '@modules/clients/clients.service';
 import * as oauthService from '@modules/oauth/oauth.service';
 import * as userService from '@modules/users/users.service';
 import {
-    generateAccessToken,
-    generateRefreshToken,
-    verifyAccessToken,
+  generateAccessToken,
+  generateRefreshToken,
+  verifyAccessToken,
 } from '@utils/token'; // твоя функция генерации JWT
 import type { NextFunction, Request, Response } from 'express';
+
+// TODO: Use catcher func
 // GET /oauth/authorize
 export async function authorize(
   req: Request<

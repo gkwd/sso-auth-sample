@@ -4,10 +4,10 @@ import {
   RoleIdParam,
   UpdateRoleInput,
 } from '@modules/roles/roles.types';
-import { promisifiedCatcher } from '@utils/catcher';
+import { catcher } from '@utils/catcher';
 import type { NextFunction, Request, Response } from 'express';
 
-const createRole = promisifiedCatcher(
+const createRole = catcher(
   async (
     req: Request<unknown, unknown, CreateRoleInput>,
     res: Response,
@@ -21,28 +21,28 @@ const createRole = promisifiedCatcher(
   },
 );
 
-const getAllRoles = promisifiedCatcher(
+const getAllRoles = catcher(
   async (_: Request, res: Response, next: NextFunction) => {
     const roles = await roleService.getAllRoles();
     res.success(roles);
   },
 );
 
-const getRoleById = promisifiedCatcher(
+const getRoleById = catcher(
   async (req: Request<RoleIdParam>, res: Response, next: NextFunction) => {
     const role = await roleService.getRoleById(req.params.id);
     res.success(role);
   },
 );
 
-const getRoleByName = promisifiedCatcher(
+const getRoleByName = catcher(
   async (req: Request<{ name: string }>, res: Response, next: NextFunction) => {
     const role = await roleService.getRoleByName(req.params.name);
     res.status(201).json(role);
   },
 );
 
-const updateRole = promisifiedCatcher(
+const updateRole = catcher(
   async (
     req: Request<RoleIdParam, unknown, UpdateRoleInput>,
     res: Response,
@@ -56,7 +56,7 @@ const updateRole = promisifiedCatcher(
   },
 );
 
-const deleteRole = promisifiedCatcher(
+const deleteRole = catcher(
   async (req: Request<RoleIdParam>, res: Response, next: NextFunction) => {
     const role = await roleService.deleteRole(req.params.id);
     return res.success(role);

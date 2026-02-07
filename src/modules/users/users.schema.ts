@@ -1,6 +1,16 @@
 import { z } from 'zod';
 
-export const passwordSchema = z
+export const UserSchema = z.object({
+  id: z.uuid(),
+  email: z.email().max(255).trim().toLowerCase(),
+  name: z.string().trim().min(3).max(255).optional(),
+  password: z.string().min(1),
+  isVerified: z.boolean().default(false),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export const PasswordSchema = z
   .string()
   .min(8, 'Password must be at least 8 characters')
   .max(100, 'Password must not exceed 100 characters')
@@ -12,9 +22,9 @@ export const passwordSchema = z
     'Password must contain at least one special character',
   );
 
-export const passwordWithConfirmSchema = z
+export const PasswordWithConfirmSchema = z
   .object({
-    password: passwordSchema,
+    password: PasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -22,31 +32,24 @@ export const passwordWithConfirmSchema = z
     path: ['confirmPassword'],
   });
 
-export const userSchema = z.object({
-  id: z.uuid(),
-  email: z.email().max(255),
-  name: z.string().nullable(),
-  password: passwordSchema,
-  isVerified: z.boolean(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
+export const PublicUserSchema = UserSchema.omit({ password: true });
 
-export const updateUserSchema = z
-  .object({
-    email: z.string().email().max(255).optional(),
-    isVerified: z.boolean().optional(),
-    name: z.string().min(1).max(100).optional(),
-  })
+export const UpdateUserSchema = UserSchema.pick({
+  email: true,
+  isVerified: true,
+  name: true,
+})
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
-  });
+  })
+  .partial()
+  .readonly();
 
-export const userIdParamSchema = z.object({
-  id: z.string().uuid(),
-});
+export const UserIdParamSchema = UserSchema.pick({ id: true }).readonly();
 
-export const createUserSchema = z.object({
-  email: z.email().max(255),
-  password: passwordSchema,
-});
+export const CreateUserSchema = UserSchema.pick({ email: true })
+  .extend({
+    password: PasswordSchema,
+  })
+  .required()
+  .readonly();

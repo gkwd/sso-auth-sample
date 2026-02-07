@@ -22,12 +22,9 @@ datasource db {
 }
 
 model User {
-  /// @zod.uuid()
   id         String   @id @default(uuid())
-  /// @zod.email().max(255),
   email      String   @unique
   password   String
-  /// @zod.min(1).max(100)
   name       String?
   isVerified Boolean  @default(false)
   createdAt  DateTime @default(now()) @map("created_at")

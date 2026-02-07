@@ -1,7 +1,7 @@
 import { prisma } from '@database/prisma';
-import { UpdateUserInput, User } from '@modules/users/users.types';
+import { CreateUserType, UpdateUserType } from '@modules/users/users.types';
 
-export async function create(data: Pick<User, 'email' | 'password'>) {
+export async function create(data: CreateUserType) {
   return await prisma.user.create({ data });
 }
 
@@ -21,7 +21,7 @@ export async function getAll() {
   return await prisma.user.findMany();
 }
 
-export async function update(id: string, data: UpdateUserInput) {
+export async function update(id: string, data: UpdateUserType) {
   return await prisma.user.update({
     where: { id },
     data: data,

@@ -5,15 +5,15 @@ import * as refreshService from '@modules/refresh-tokens/refresh-tokens.service'
 import { getRolesOfUser } from '@modules/user-roles/user-roles.service';
 import * as userRepo from '@modules/users/users.repository';
 import * as userService from '@modules/users/users.service';
-import { CreateUserInput } from '@modules/users/users.types';
-import { promisifiedCatcher } from '@utils/catcher';
+import { CreateUserType } from '@modules/users/users.types';
+import { catcher } from '@utils/catcher';
 import { verifyPassword } from '@utils/password';
 import { generateAccessToken, verifyRefreshToken } from '@utils/token';
 import { NextFunction, Request, Response } from 'express';
 
-export const register = promisifiedCatcher(
+export const register = catcher(
   async (
-    req: Request<unknown, unknown, CreateUserInput>,
+    req: Request<unknown, unknown, CreateUserType>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -35,9 +35,9 @@ export const register = promisifiedCatcher(
   },
 );
 
-export const login = promisifiedCatcher(
+export const login = catcher(
   async (
-    req: Request<unknown, unknown, CreateUserInput>,
+    req: Request<unknown, unknown, CreateUserType>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -67,7 +67,7 @@ export const login = promisifiedCatcher(
   },
 );
 
-export const refresh = promisifiedCatcher(
+export const refresh = catcher(
   async (
     req: Request<unknown, unknown, { refresh_token: string }>,
     res: Response,
@@ -103,7 +103,7 @@ export const refresh = promisifiedCatcher(
   },
 );
 
-export const logout = promisifiedCatcher(
+export const logout = catcher(
   async (
     req: Request<{}, {}, { refresh_token: string }>,
     res: Response,

@@ -1,16 +1,18 @@
 import { UserRoleInputSchema } from '@generated/validator/schemas';
 import * as userRoleService from '@modules/user-roles/user-roles.service';
-import { promisifiedCatcher } from '@utils/catcher';
+import { catcher } from '@utils/catcher';
 import { NextFunction, Request, Response } from 'express';
 
-const assignRoleToUser = promisifiedCatcher(
+// TODO: Update res default return to res.success
+
+const assignRoleToUser = catcher(
   async (
-    req: Request<{}, {}, { user_id: string; role_id: number }, {}>,
+    req: Request<unknown, unknown, { user_id: string; role_id: number }>,
     res: Response,
     next: NextFunction,
   ) => {
+    // TODO: Move to middleware validation
     const parsed = UserRoleInputSchema.safeParse(req.body);
-    console.log(parsed);
 
     const assigned = await userRoleService.assignRoleToUser(
       req.body.user_id,
@@ -20,9 +22,9 @@ const assignRoleToUser = promisifiedCatcher(
   },
 );
 
-const deleteRoleFromUser = promisifiedCatcher(
+const deleteRoleFromUser = catcher(
   async (
-    req: Request<{}, {}, { user_id: string; role_id: number }, {}>,
+    req: Request<unknown, unknown, { user_id: string; role_id: number }>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -34,9 +36,9 @@ const deleteRoleFromUser = promisifiedCatcher(
   },
 );
 
-const deleteAllRoleFromUser = promisifiedCatcher(
+const deleteAllRoleFromUser = catcher(
   async (
-    req: Request<{}, {}, { user_id: string }, {}>,
+    req: Request<unknown, unknown, { user_id: string }>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -47,9 +49,9 @@ const deleteAllRoleFromUser = promisifiedCatcher(
   },
 );
 
-const getAllRolesOfUser = promisifiedCatcher(
+const getAllRolesOfUser = catcher(
   async (
-    req: Request<{ user_id: string }, {}, {}, {}>,
+    req: Request<{ user_id: string }>,
     res: Response,
     next: NextFunction,
   ) => {
@@ -58,9 +60,9 @@ const getAllRolesOfUser = promisifiedCatcher(
   },
 );
 
-const getAllUsersOfRole = promisifiedCatcher(
+const getAllUsersOfRole = catcher(
   async (
-    req: Request<{ role_id: number }, {}, {}, {}>,
+    req: Request<{ role_id: number }>,
     res: Response,
     next: NextFunction,
   ) => {
